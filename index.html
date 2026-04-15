@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>備課啟動器 — 數學教師 AI 備課工作流</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface2: #f0ede6;
+  --border: #e2ddd5;
+  --border2: #ccc8be;
+  --text: #1a1916;
+  --text2: #5a564e;
+  --text3: #9a958a;
+  --accent: #2d5a3d;
+  --accent-light: #e8f0eb;
+  --accent2: #8b4513;
+  --accent2-light: #f5ece4;
+  --purple: #4a3f6b;
+  --purple-light: #edeaf5;
+  --red: #8b2020;
+  --red-light: #f5e8e8;
+  --gold: #7a6020;
+  --gold-light: #f5f0e0;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  --font-serif: 'Noto Serif TC', serif;
+  --font-sans: 'Outfit', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ── Header ── */
+header {
+  background: var(--accent);
+  color: #fff;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 2px solid rgba(255,255,255,0.1);
+}
+.header-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #fff;
+}
+.header-sub {
+  font-size: 12px;
+  color: rgba(255,255,255,0.65);
+  margin-left: 12px;
+}
+.header-badge {
+  font-size: 11px;
+  font-weight: 500;
+  background: rgba(255,255,255,0.15);
+  padding: 3px 10px;
+  border-radius: 99px;
+  color: rgba(255,255,255,0.9);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* ── Layout ── */
+.main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+/* ── Progress Nav ── */
+.progress-nav {
+  display: flex;
+  gap: 0;
+  margin-bottom: 2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface);
+}
+.pnav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 8px;
+  cursor: pointer;
+  border-right: 1px solid var(--border);
+  transition: background 0.15s;
+  gap: 4px;
+}
+.pnav-item:last-child { border-right: none; }
+.pnav-item:hover:not(.active) { background: var(--surface2); }
+.pnav-item.active { background: var(--accent-light); }
+.pnav-item.done { background: var(--surface2); }
+.pnav-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600;
+  background: var(--surface2); color: var(--text3);
+  transition: all 0.2s;
+}
+.pnav-item.active .pnav-num { background: var(--accent); color: #fff; }
+.pnav-item.done .pnav-num { background: var(--accent); color: #fff; }
+.pnav-label { font-size: 11px; color: var(--text3); text-align: center; line-height: 1.3; }
+.pnav-item.active .pnav-label { color: var(--accent); font-weight: 500; }
+.pnav-item.done .pnav-label { color: var(--text2); }
+
+/* ── Step Panels ── */
+.step-panel { display: none; }
+.step-panel.visible { display: block; }
+
+/* ── Section ── */
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.section-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.section-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0;
+}
+.section-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.section-hint { font-size: 12px; color: var(--text3); margin-left: auto; }
+
+/* ── Fields ── */
+.field-grid {
+  display: grid; gap: 12px;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 12px;
+}
+.field-grid.one { grid-template-columns: 1fr; }
+.field-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field-label {
+  font-size: 11px; font-weight: 600;
+  color: var(--text2); letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.field-note { font-size: 11px; color: var(--text3); margin-top: -3px; }
+
+input[type=text], select, textarea {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 8px 11px;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input[type=text]:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(45,90,61,0.1);
+  background: #fff;
+}
+textarea { resize: vertical; min-height: 64px; line-height: 1.55; }
+select { cursor: pointer; }
+
+/* ── Chips ── */
+.chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font-size: 12px; padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border2);
+  cursor: pointer; color: var(--text2);
+  background: var(--surface);
+  transition: all 0.15s;
+  user-select: none;
+  font-family: var(--font-sans);
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.active {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 500;
+}
+.chip.purple.active { background: var(--purple-light); border-color: var(--purple); color: var(--purple); }
+.chip.gold.active { background: var(--gold-light); border-color: var(--gold); color: var(--gold); }
+
+/* ── Textbook version selector ── */
+.version-row {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.version-btn {
+  font-size: 12px; font-weight: 500;
+  padding: 5px 14px; border-radius: var(--radius);
+  border: 1px solid var(--border2);
+  background: var(--surface); color: var(--text2);
+  cursor: pointer; transition: all 0.15s;
+  font-family: var(--font-sans);
+}
+.version-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+.version-btn.active {
+  background: var(--accent2-light); border-color: var(--accent2); color: var(--accent2); font-weight: 600;
+}
+
+/* ── AI Output checkboxes ── */
+.output-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.output-item {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--surface);
+}
+.output-item:hover { border-color: var(--accent); background: var(--accent-light); }
+.output-item.active { border-color: var(--accent); background: var(--accent-light); }
+.output-check {
+  width: 16px; height: 16px; border-radius: 3px;
+  border: 1.5px solid var(--border2); flex-shrink: 0;
+  margin-top: 1px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.output-item.active .output-check {
+  background: var(--accent); border-color: var(--accent);
+}
+.output-check-mark { color: #fff; font-size: 10px; display: none; }
+.output-item.active .output-check-mark { display: block; }
+.output-text { flex: 1; }
+.output-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.output-desc { font-size: 11px; color: var(--text3); line-height: 1.4; margin-top: 2px; }
+
+/* ── Teaching mode ── */
+.mode-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.mode-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--surface);
+}
+.mode-card:hover { border-color: var(--purple); }
+.mode-card.active { border-color: var(--purple); background: var(--purple-light); }
+.mode-card.ai-suggest { border-style: dashed; border-color: var(--gold); background: var(--gold-light); }
+.mode-card.ai-suggest.active { border-style: solid; border-color: var(--gold); background: var(--gold-light); }
+.mode-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.mode-desc { font-size: 11px; color: var(--text3); line-height: 1.4; margin-top: 3px; }
+.ai-tag {
+  font-size: 10px; padding: 1px 6px;
+  background: var(--gold); color: #fff;
+  border-radius: 3px; font-weight: 500;
+  display: inline-block; margin-bottom: 4px;
+}
+
+/* ── Divider ── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+
+/* ── Buttons ── */
+.btn-row { display: flex; gap: 8px; margin-top: 1.25rem; flex-wrap: wrap; align-items: center; }
+.btn {
+  font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+  padding: 9px 20px; border-radius: var(--radius);
+  cursor: pointer; border: 1px solid var(--border2);
+  background: var(--surface); color: var(--text2);
+  transition: all 0.15s;
+}
+.btn:hover { background: var(--surface2); border-color: var(--border2); }
+.btn-primary {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.btn-primary:hover { background: #224d32; }
+.btn-warn { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.btn-warn:hover { background: #6e3410; }
+
+/* ── Output area ── */
+.output-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+.output-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--accent);
+  color: #fff;
+}
+.output-header-title { font-size: 13px; font-weight: 600; font-family: var(--font-serif); }
+.copy-btn {
+  font-size: 11px; font-weight: 500;
+  padding: 4px 12px; border-radius: var(--radius);
+  border: 1px solid rgba(255,255,255,0.4);
+  background: transparent; color: rgba(255,255,255,0.9);
+  cursor: pointer; transition: all 0.15s; font-family: var(--font-sans);
+}
+.copy-btn:hover { background: rgba(255,255,255,0.15); }
+.copy-btn.copied { background: rgba(255,255,255,0.25); }
+.output-body {
+  padding: 1.25rem 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 120px;
+  background: #fafaf8;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+/* ── Followup cards ── */
+.followup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.followup-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  background: var(--surface);
+}
+.followup-label { font-size: 11px; font-weight: 600; color: var(--accent); margin-bottom: 2px; letter-spacing: 0.04em; }
+.followup-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 5px; }
+.followup-desc { font-size: 11px; color: var(--text3); line-height: 1.55; margin-bottom: 10px; }
+.followup-btn {
+  font-family: var(--font-sans); font-size: 11px; font-weight: 500;
+  padding: 4px 12px; border-radius: var(--radius);
+  border: 1px solid var(--border2);
+  background: var(--surface2); color: var(--text2);
+  cursor: pointer; transition: all 0.15s;
+}
+.followup-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+/* ── Warn box ── */
+.warn-box {
+  font-size: 12px; color: var(--accent2);
+  background: var(--accent2-light);
+  border: 1px solid #d4a88a;
+  border-radius: var(--radius);
+  padding: 8px 12px; margin-top: 10px; line-height: 1.55;
+  display: none;
+}
+
+/* ── Section label ── */
+.sec-label {
+  font-size: 11px; font-weight: 600; color: var(--text3);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--accent); color: #fff;
+  font-size: 13px; font-weight: 500;
+  padding: 10px 18px; border-radius: var(--radius);
+  opacity: 0; transform: translateY(8px);
+  transition: all 0.25s; pointer-events: none; z-index: 999;
+  font-family: var(--font-sans);
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 640px) {
+  .field-grid, .field-grid.three, .output-grid, .mode-grid, .followup-grid { grid-template-columns: 1fr; }
+  .progress-nav { gap: 0; }
+  .pnav-label { font-size: 10px; }
+  header { padding: 0 1rem; }
+  .main { padding: 1rem 1rem 3rem; }
+  .header-sub, .header-badge { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;">
+    <span class="header-title">備課啟動器</span>
+    <span class="header-sub">數學教師 AI 備課工作流</span>
+  </div>
+  <span class="header-badge">v2.0</span>
+</header>
+
+<div class="main">
+
+<!-- Progress Nav -->
+<nav class="progress-nav" id="progressNav">
+  <div class="pnav-item active" onclick="switchStep(0)">
+    <div class="pnav-num" id="pn0">1</div>
+    <div class="pnav-label">課程情境</div>
+  </div>
+  <div class="pnav-item" onclick="switchStep(1)">
+    <div class="pnav-num" id="pn1">2</div>
+    <div class="pnav-label">學生輪廓</div>
+  </div>
+  <div class="pnav-item" onclick="switchStep(2)">
+    <div class="pnav-num" id="pn2">3</div>
+    <div class="pnav-label">教學條件</div>
+  </div>
+  <div class="pnav-item" onclick="switchStep(3)">
+    <div class="pnav-num" id="pn3">4</div>
+    <div class="pnav-label">備課產出</div>
+  </div>
+  <div class="pnav-item" onclick="switchStep(4)">
+    <div class="pnav-num" id="pn4">5</div>
+    <div class="pnav-label">提示詞</div>
+  </div>
+</nav>
+
+<!-- ══ Step 0 : 課程情境 ══ -->
+<div class="step-panel visible" id="step0">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:#2d5a3d;"></div>
+      <div class="section-title">學科與教材版本</div>
+    </div>
+
+    <div class="field-grid three" style="margin-bottom:10px;">
+      <div class="field">
+        <label class="field-label">學科</label>
+        <select id="subject">
+          <option value="">請選擇</option>
+          <option>國中數學</option>
+          <option>高中數學</option>
+          <option>高中數學（自然組）</option>
+          <option>國小數學</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">年級</label>
+        <select id="grade">
+          <option value="">請選擇</option>
+          <option>七年級</option>
+          <option>八年級</option>
+          <option>九年級</option>
+          <option>高一</option>
+          <option>高二</option>
+          <option>高三</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">學期</label>
+        <select id="semester">
+          <option value="">請選擇</option>
+          <option>第一學期</option>
+          <option>第二學期</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:12px;">
+      <label class="field-label">教科書版本</label>
+      <div class="version-row" id="versionRow">
+        <button class="version-btn" onclick="toggleVersion(this,'康軒')">康軒</button>
+        <button class="version-btn" onclick="toggleVersion(this,'翰林')">翰林</button>
+        <button class="version-btn" onclick="toggleVersion(this,'南一')">南一</button>
+        <button class="version-btn" onclick="toggleVersion(this,'龍騰')">龍騰</button>
+        <button class="version-btn" onclick="toggleVersion(this,'三民')">三民</button>
+        <button class="version-btn" onclick="toggleVersion(this,'全華')">全華</button>
+        <button class="version-btn" onclick="toggleVersion(this,'自編教材')">自編教材</button>
+      </div>
+      <div class="field-note">可選多個版本（AI 分析時會比較各版本的概念順序與重點差異）</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">版本補充說明（選填）</label>
+      <input type="text" id="versionNote" placeholder="例：使用康軒版，但補充翰林版的例題">
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:#2d5a3d;"></div>
+      <div class="section-title">教學主題與目標</div>
+    </div>
+
+    <div class="field-grid" style="margin-bottom:12px;">
+      <div class="field">
+        <label class="field-label">教學主題（單元名稱）</label>
+        <input type="text" id="topic" placeholder="例：二次函數圖形的平移">
+      </div>
+      <div class="field">
+        <label class="field-label">課型</label>
+        <select id="lessonType">
+          <option value="">請選擇</option>
+          <option>概念引入（第一次教這個概念）</option>
+          <option>概念深化（已教過，要加深）</option>
+          <option>練習與應用</option>
+          <option>複習與補救教學</option>
+          <option>評量與回饋</option>
+          <option>跨單元統整</option>
+          <option>探究任務課</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-grid" style="margin-bottom:12px;">
+      <div class="field">
+        <label class="field-label">課堂時間</label>
+        <select id="duration">
+          <option value="">請選擇</option>
+          <option>40 分鐘</option>
+          <option>45 分鐘</option>
+          <option>50 分鐘</option>
+          <option>90 分鐘（連堂）</option>
+          <option>120 分鐘（工作坊）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">這是第幾節（共幾節）</label>
+        <input type="text" id="lessonSeq" placeholder="例：第 2 節，共 3 節">
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:12px;">
+      <label class="field-label">這次備課的核心問題</label>
+      <div class="field-note">描述你最想解決的教學困境，越具體越好</div>
+      <textarea id="coreQ" placeholder="例：學生知道如何畫圖，但說不出斜率代表什麼意思；換情境就不會應用"></textarea>
+    </div>
+
+    <div class="field">
+      <label class="field-label">這節課的學習目標（可觀察的學生行為）</label>
+      <textarea id="goal" placeholder="例：學生能說出斜率的物理意義，並從任意兩點計算斜率，再用 Desmos 驗證自己的計算"></textarea>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="switchStep(1)">下一步：學生輪廓 →</button>
+  </div>
+</div>
+
+<!-- ══ Step 1 : 學生輪廓 ══ -->
+<div class="step-panel" id="step1">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:#4a3f6b;"></div>
+      <div class="section-title">班級基本資料</div>
+    </div>
+    <div class="field-grid three">
+      <div class="field">
+        <label class="field-label">班級人數</label>
+        <input type="text" id="classSize" placeholder="例：30">
+      </div>
+      <div class="field">
+        <label class="field-label">程度分布</label>
+        <select id="levelDist">
+          <option value="">請選擇</option>
+          <option>偏高（多數超前）</option>
+          <option>中等偏高（少數跟不上）</option>
+          <option>中等（程度均勻）</option>
+          <option>落差大（高低差距明顯）</option>
+          <option>中等偏低（多數需要補強）</option>
+          <option>補救班（需重建基礎）</option>
+          <option>資優班</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">班級類型</label>
+        <select id="classType">
+          <option value="">請選擇</option>
+          <option>普通班</option>
+          <option>資優班</option>
+          <option>補救教學班</option>
+          <option>混齡班</option>
+          <option>社團或選修</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:#4a3f6b;"></div>
+      <div class="section-title">先備知識與學生困難</div>
+    </div>
+    <div class="field" style="margin-bottom:12px;">
+      <label class="field-label">確實學會的先備知識</label>
+      <textarea id="priorKnow" placeholder="例：已會座標系、能解一元二次方程式、熟悉二次函數三種表徵（頂點式、兩點式、一般式）"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">觀察到或預期的學生困難（盡量描述現象，不要只說「不懂」）</label>
+      <textarea id="difficulty" placeholder="例：左右平移方向搞反；問「為什麼 x 換成 x-3 是往右移」說不出來；遇到非二次函數就不知道怎麼應用"></textarea>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:#4a3f6b;"></div>
+      <div class="section-title">學生學習動機與特質（可複選）</div>
+      <span class="section-hint">選越多，AI 建議越精準</span>
+    </div>
+
+    <div class="sec-label" style="margin-bottom:6px;">學習動機來源</div>
+    <div class="chip-group" style="margin-bottom:14px;" id="motivChips">
+      <span class="chip" onclick="toggleChip(this)">需要生活情境才有動機</span>
+      <span class="chip" onclick="toggleChip(this)">對考試分數有反應</span>
+      <span class="chip" onclick="toggleChip(this)">被同儕認可很重要</span>
+      <span class="chip" onclick="toggleChip(this)">喜歡挑戰難題</span>
+      <span class="chip" onclick="toggleChip(this)">好奇心強、愛問為什麼</span>
+      <span class="chip" onclick="toggleChip(this)">對數學本身有興趣</span>
+      <span class="chip" onclick="toggleChip(this)">需要老師認可才有動力</span>
+      <span class="chip" onclick="toggleChip(this)">對科技工具有興趣</span>
+      <span class="chip" onclick="toggleChip(this)">對跨學科應用有興趣</span>
+    </div>
+
+    <div class="sec-label" style="margin-bottom:6px;">學習行為特質</div>
+    <div class="chip-group" style="margin-bottom:14px;" id="behavChips">
+      <span class="chip purple" onclick="toggleChip(this)">喜歡動手操作</span>
+      <span class="chip purple" onclick="toggleChip(this)">習慣聽老師講述</span>
+      <span class="chip purple" onclick="toggleChip(this)">喜歡小組討論</span>
+      <span class="chip purple" onclick="toggleChip(this)">偏好自己思考後再討論</span>
+      <span class="chip purple" onclick="toggleChip(this)">喜歡視覺化圖形</span>
+      <span class="chip purple" onclick="toggleChip(this)">習慣反覆練習題目</span>
+      <span class="chip purple" onclick="toggleChip(this)">喜歡規律與公式</span>
+      <span class="chip purple" onclick="toggleChip(this)">善用筆記整理</span>
+    </div>
+
+    <div class="sec-label" style="margin-bottom:6px;">情緒與課堂氛圍</div>
+    <div class="chip-group" id="emotionChips">
+      <span class="chip gold" onclick="toggleChip(this)">容易分心</span>
+      <span class="chip gold" onclick="toggleChip(this)">害怕犯錯、不敢發言</span>
+      <span class="chip gold" onclick="toggleChip(this)">遇到困難容易放棄</span>
+      <span class="chip gold" onclick="toggleChip(this)">需要大量鼓勵</span>
+      <span class="chip gold" onclick="toggleChip(this)">競爭心強</span>
+      <span class="chip gold" onclick="toggleChip(this)">課堂氣氛活潑</span>
+      <span class="chip gold" onclick="toggleChip(this)">課堂氣氛安靜保守</span>
+      <span class="chip gold" onclick="toggleChip(this)">異質性高（個別差異大）</span>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" onclick="switchStep(0)">← 上一步</button>
+    <button class="btn btn-primary" onclick="switchStep(2)">下一步：教學條件 →</button>
+  </div>
+</div>
+
+<!-- ══ Step 2 : 教學條件 ══ -->
+<div class="step-panel" id="step2">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:#8b4513;"></div>
+      <div class="section-title">硬體設備（可複選）</div>
+    </div>
+    <div class="chip-group" id="hwChips">
+      <span class="chip" onclick="toggleChip(this)">每生一台平板</span>
+      <span class="chip" onclick="toggleChip(this)">每生一台電腦</span>
+      <span class="chip" onclick="toggleChip(this)">小組共用電腦</span>
+      <span class="chip" onclick="toggleChip(this)">只有教師電腦＋投影</span>
+      <span class="chip" onclick="toggleChip(this)">互動白板</span>
+      <span class="chip" onclick="toggleChip(this)">學生有手機</span>
+      <span class="chip" onclick="toggleChip(this)">無數位設備</span>
+      <span class="chip" onclick="toggleChip(this)">實物投影機</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:#8b4513;"></div>
+      <div class="section-title">可用軟體與平台（可複選）</div>
+    </div>
+    <div class="chip-group" id="swChips">
+      <span class="chip" onclick="toggleChip(this)">Desmos</span>
+      <span class="chip" onclick="toggleChip(this)">GeoGebra</span>
+      <span class="chip" onclick="toggleChip(this)">Google Classroom</span>
+      <span class="chip" onclick="toggleChip(this)">Kahoot / Quizizz</span>
+      <span class="chip" onclick="toggleChip(this)">Jamboard / Padlet</span>
+      <span class="chip" onclick="toggleChip(this)">均一教育平台</span>
+      <span class="chip" onclick="toggleChip(this)">Wolfram Alpha</span>
+      <span class="chip" onclick="toggleChip(this)">ChatGPT / Claude（學生可用）</span>
+      <span class="chip" onclick="toggleChip(this)">Google Meet / Zoom</span>
+      <span class="chip" onclick="toggleChip(this)">Notion / HackMD</span>
+      <span class="chip" onclick="toggleChip(this)">只有紙本</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:#8b4513;"></div>
+      <div class="section-title">教學模式</div>
+      <span class="section-hint">可讓 AI 根據你的情境建議模式</span>
+    </div>
+    <div class="mode-grid" id="modeGrid">
+      <div class="mode-card" onclick="selectMode(this,'教師主導講述')">
+        <div class="mode-name">教師主導講述</div>
+        <div class="mode-desc">老師說明為主，學生練習為輔</div>
+      </div>
+      <div class="mode-card" onclick="selectMode(this,'探究導向')">
+        <div class="mode-name">探究導向</div>
+        <div class="mode-desc">學生自行發現規律，老師引導提問</div>
+      </div>
+      <div class="mode-card" onclick="selectMode(this,'合作學習')">
+        <div class="mode-name">合作學習</div>
+        <div class="mode-desc">小組分工討論，互教為主要策略</div>
+      </div>
+      <div class="mode-card" onclick="selectMode(this,'翻轉課堂')">
+        <div class="mode-name">翻轉課堂</div>
+        <div class="mode-desc">課前影片＋課中討論與深化</div>
+      </div>
+      <div class="mode-card" onclick="selectMode(this,'混合式')">
+        <div class="mode-name">混合式</div>
+        <div class="mode-desc">講述＋任務＋討論的組合</div>
+      </div>
+      <div class="mode-card ai-suggest" onclick="selectMode(this,'AI建議')">
+        <div class="ai-tag">AI 建議</div>
+        <div class="mode-name">讓 AI 判斷</div>
+        <div class="mode-desc">根據學生特質與教學條件，由 AI 推薦最適模式並說明理由</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:#8b4513;"></div>
+      <div class="section-title">特殊情境（選填）</div>
+    </div>
+    <textarea id="extra" placeholder="例：這是公開課、下週段考、需配合特定版本章節順序、班上有特殊需求學生、希望學生能將規律推廣至其他函數…"></textarea>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" onclick="switchStep(1)">← 上一步</button>
+    <button class="btn btn-primary" onclick="switchStep(3)">下一步：選擇備課產出 →</button>
+  </div>
+</div>
+
+<!-- ══ Step 3 : 備課產出 ══ -->
+<div class="step-panel" id="step3">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:#2d5a3d;"></div>
+      <div class="section-title">選擇這次希望 AI 產出的內容（可複選）</div>
+      <span class="section-hint">選越精準，AI 越聚焦</span>
+    </div>
+
+    <div class="sec-label" style="margin-bottom:8px;">階段一：理解問題（建議每次必選）</div>
+    <div class="output-grid" style="margin-bottom:14px;">
+      <div class="output-item active" onclick="toggleOutput(this)" data-key="教材分析">
+        <div class="output-check"><span class="output-check-mark">✓</span></div>
+        <div class="output-text">
+          <div class="output-name">教材分析</div>
+          <div class="output-desc">核心概念層次、認知順序、前後單元連結、各版本差異</div>
+        </div>
+      </div>
+      <div class="output-item active" onclick="toggleOutput(this)" data-key="迷思診斷">
+        <div class="output-check"><span class="output-check-mark">✓</span></div>
+        <div class="output-text">
+          <div class="output-name">迷思概念診斷</div>
+          <div class="output-desc">對應學生困難的認知根本原因，附診斷問法</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-label" style="margin-bottom:8px;">階段二：設計教學（選你最需要的）</div>
+    <div class="output-grid" style="margin-bottom:14px;">
+      <div class="output-item" onclick="toggleOutput(this)" data-key="教案結構">
+        <div class="output-check"><span class="output-check-mark">✓</span></div>
+        <div class="output-text">
+          <div class="output-name">教案結構初稿</div>
+          <div class="output-desc">導入→概念發展→練習→評量的完整架構，含時間分配</div>
+        </div>
+      </div>
+      <div class="output-item" onclick="toggleOutput(this)" data-key="關鍵提問">
+        <div class="output-check"><span class="output-check-mark">✓</span></div>
+        <div class="output-text">
+          <div class="output-name">關鍵提問序列</div>
+          <div class="output-desc">依 Bloom 層次設計的課堂提問，含預期學生回應</div>
+        </div>
+      </div>
+      <div class="output-item" onclick="toggleOutput(this)" data-key="認知衝突任務">
+        <div class="output-check"><span class="output-check-mark">✓</span></div>
+        <div class="output-text">
+          <div class="output-name">認知衝突任務</div>
+          <div class="output-desc">讓學生發現「跟我想的不一樣」的探究情境</div>
+        </div>
+      </div>
+      <div class="output-item" onclick="toggleOutput(this)" data-key="工具整合活動">
+        <div class="output-check"><span class="output-check-mark">✓</span></div>
+        <div class="output-text">
+          <div class="output-name">工具整合活動</div>
+          <div class="output-desc">配合可用軟硬體的具體課堂活動，含教師引導語</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-label" style="margin-bottom:8px;">階段三：學習材料（選你要準備的）</div>
+    <div class="output-grid">
+      <div class="output-item" onclick="toggleOutput(this)" data-key="差異化題組">
+        <div class="output-check"><span class="output-check-mark">✓</span></div>
+        <div class="output-text">
+          <div class="output-name">差異化練習題組</div>
+          <div class="output-desc">基礎／中階／進階三層次，含答案與評分重點</div>
+        </div>
+      </div>
+      <div class="output-item" onclick="toggleOutput(this)" data-key="診斷評量題">
+        <div class="output-check"><span class="output-check-mark">✓</span></div>
+        <div class="output-text">
+          <div class="output-name">診斷評量題</div>
+          <div class="output-desc">含誘答設計的選擇題，每個錯誤選項對應具體迷思</div>
+        </div>
+      </div>
+      <div class="output-item" onclick="toggleOutput(this)" data-key="學習單">
+        <div class="output-check"><span class="output-check-mark">✓</span></div>
+        <div class="output-text">
+          <div class="output-name">探索學習單</div>
+          <div class="output-desc">引導觀察→猜測→驗證→反思的學習單框架</div>
+        </div>
+      </div>
+      <div class="output-item" onclick="toggleOutput(this)" data-key="生活情境素材">
+        <div class="output-check"><span class="output-check-mark">✓</span></div>
+        <div class="output-text">
+          <div class="output-name">生活情境素材</div>
+          <div class="output-desc">符合學生年齡與文化背景的情境切入點</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:#2d5a3d;"></div>
+      <div class="section-title">深化思考方向（選填）</div>
+      <span class="section-hint">引導 AI 在分析時特別關注</span>
+    </div>
+    <div class="chip-group" id="focusChips">
+      <span class="chip" onclick="toggleChip(this)">概念遷移能力</span>
+      <span class="chip" onclick="toggleChip(this)">跨單元連結</span>
+      <span class="chip" onclick="toggleChip(this)">高層次思考</span>
+      <span class="chip" onclick="toggleChip(this)">即時形成性評量</span>
+      <span class="chip" onclick="toggleChip(this)">補救教學策略</span>
+      <span class="chip" onclick="toggleChip(this)">學生自主學習</span>
+      <span class="chip" onclick="toggleChip(this)">跨領域應用</span>
+      <span class="chip" onclick="toggleChip(this)">各版本教材比較</span>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" onclick="switchStep(2)">← 上一步</button>
+    <button class="btn btn-warn" onclick="buildPrompt()">生成備課提示詞 ↗</button>
+  </div>
+</div>
+
+<!-- ══ Step 4 : 提示詞 ══ -->
+<div class="step-panel" id="step4">
+
+  <div class="output-section">
+    <div class="output-header">
+      <div class="output-header-title">備課啟動提示詞</div>
+      <button class="copy-btn" id="copyMainBtn" onclick="copyPrompt()">複製全文</button>
+    </div>
+    <div class="output-body" id="promptOut">（請先完成前四個步驟）</div>
+  </div>
+
+  <div id="warnBox" class="warn-box"></div>
+
+  <div class="section" style="margin-top:1rem;">
+    <div class="section-header">
+      <div class="section-dot" style="background:#4a3f6b;"></div>
+      <div class="section-title">第二輪深化追問（送出第一輪後，選擇最需要的方向繼續）</div>
+    </div>
+    <div class="followup-grid" id="followupGrid">
+      <div class="followup-card">
+        <div class="followup-label">A</div>
+        <div class="followup-title">迷思概念深挖</div>
+        <div class="followup-desc">針對學生困難列出根本認知原因，每個迷思設計開放式診斷問法</div>
+        <button class="followup-btn" onclick="copyFollowup('A')">複製提示詞</button>
+      </div>
+      <div class="followup-card">
+        <div class="followup-label">B</div>
+        <div class="followup-title">關鍵提問序列</div>
+        <div class="followup-desc">依 Bloom 層次設計 6 個課堂提問，含預期學生回應與追問腳本</div>
+        <button class="followup-btn" onclick="copyFollowup('B')">複製提示詞</button>
+      </div>
+      <div class="followup-card">
+        <div class="followup-label">C</div>
+        <div class="followup-title">認知衝突任務</div>
+        <div class="followup-desc">5 分鐘內可完成的探究任務，含教師引導語腳本與學生卡住時的應對</div>
+        <button class="followup-btn" onclick="copyFollowup('C')">複製提示詞</button>
+      </div>
+      <div class="followup-card">
+        <div class="followup-label">D</div>
+        <div class="followup-title">三層次差異化題組</div>
+        <div class="followup-desc">基礎／中階／進階各 3 題，含答案、常見錯誤解法、評分重點</div>
+        <button class="followup-btn" onclick="copyFollowup('D')">複製提示詞</button>
+      </div>
+      <div class="followup-card">
+        <div class="followup-label">E</div>
+        <div class="followup-title">工具整合活動設計</div>
+        <div class="followup-desc">配合可用軟硬體的具體活動步驟，含學生操作說明與教師觀察重點</div>
+        <button class="followup-btn" onclick="copyFollowup('E')">複製提示詞</button>
+      </div>
+      <div class="followup-card">
+        <div class="followup-label">F</div>
+        <div class="followup-title">即時形成性評量</div>
+        <div class="followup-desc">2 個不打斷教學的評量方法，含快速解讀方式與即時應對策略</div>
+        <button class="followup-btn" onclick="copyFollowup('F')">複製提示詞</button>
+      </div>
+      <div class="followup-card">
+        <div class="followup-label">G</div>
+        <div class="followup-title">各版本教材比較</div>
+        <div class="followup-desc">比較所選版本在此主題的概念順序、例題設計與切入角度差異</div>
+        <button class="followup-btn" onclick="copyFollowup('G')">複製提示詞</button>
+      </div>
+      <div class="followup-card">
+        <div class="followup-label">H</div>
+        <div class="followup-title">概念遷移任務設計</div>
+        <div class="followup-desc">設計讓學生把今天學的規律應用到新函數的任務，驗證真正理解</div>
+        <button class="followup-btn" onclick="copyFollowup('H')">複製提示詞</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" onclick="switchStep(3)">← 修改產出選項</button>
+    <button class="btn" onclick="switchStep(0)">重新開始</button>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="toast" id="toast">已複製到剪貼簿</div>
+
+<script>
+var currentStep = 0;
+var selectedMode = '';
+var selectedVersions = [];
+
+function switchStep(n) {
+  document.querySelectorAll('.step-panel').forEach(function(p, i) {
+    p.classList.toggle('visible', i === n);
+  });
+  document.querySelectorAll('.pnav-item').forEach(function(item, i) {
+    item.classList.remove('active', 'done');
+    if (i === n) item.classList.add('active');
+    else if (i < n) item.classList.add('done');
+  });
+  currentStep = n;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleVersion(btn, ver) {
+  btn.classList.toggle('active');
+  var idx = selectedVersions.indexOf(ver);
+  if (idx >= 0) selectedVersions.splice(idx, 1);
+  else selectedVersions.push(ver);
+}
+
+function toggleChip(el) {
+  el.classList.toggle('active');
+}
+
+function toggleOutput(el) {
+  el.classList.toggle('active');
+  el.querySelector('.output-check-mark').style.display =
+    el.classList.contains('active') ? 'block' : 'none';
+}
+
+function selectMode(card, mode) {
+  document.querySelectorAll('.mode-card').forEach(function(c) { c.classList.remove('active'); });
+  card.classList.add('active');
+  selectedMode = mode;
+}
+
+function getChips(id) {
+  var chips = document.querySelectorAll('#' + id + ' .chip.active');
+  var vals = [];
+  chips.forEach(function(c) { vals.push(c.textContent.trim()); });
+  return vals.join('、');
+}
+
+function getOutputs() {
+  var items = document.querySelectorAll('.output-item.active');
+  var keys = [];
+  items.forEach(function(i) { keys.push(i.getAttribute('data-key')); });
+  return keys;
+}
+
+function v(id) { return (document.getElementById(id) || {}).value || ''; }
+
+function buildPrompt() {
+  var subject = v('subject');
+  var grade = v('grade');
+  var semester = v('semester');
+  var versions = selectedVersions.length ? selectedVersions.join('、') : '未指定';
+  var versionNote = v('versionNote');
+  var topic = v('topic');
+  var lessonType = v('lessonType');
+  var duration = v('duration');
+  var lessonSeq = v('lessonSeq');
+  var coreQ = v('coreQ');
+  var goal = v('goal');
+  var classSize = v('classSize');
+  var levelDist = v('levelDist');
+  var classType = v('classType');
+  var priorKnow = v('priorKnow');
+  var difficulty = v('difficulty');
+  var motiv = getChips('motivChips');
+  var behav = getChips('behavChips');
+  var emotion = getChips('emotionChips');
+  var hw = getChips('hwChips');
+  var sw = getChips('swChips');
+  var mode = selectedMode;
+  var extra = v('extra');
+  var outputs = getOutputs();
+  var focus = getChips('focusChips');
+
+  var warns = [];
+  if (!topic) warns.push('未填教學主題');
+  if (!difficulty) warns.push('未描述學生困難（最重要的輸入）');
+  if (!goal) warns.push('未填學習目標');
+  if (outputs.length === 0) warns.push('未選擇任何產出項目');
+
+  var warnBox = document.getElementById('warnBox');
+  if (warns.length) {
+    warnBox.textContent = '⚠ 建議補充：' + warns.join('；') + '。提示詞仍可使用，但品質受影響。';
+    warnBox.style.display = 'block';
+  } else {
+    warnBox.style.display = 'none';
+  }
+
+  var p = '';
+  p += '你是一位資深數學教育專家，同時熟悉認知科學與課程設計。我需要你協助我備課，請仔細閱讀以下情境，並依據我的需求進行分析。\n\n';
+
+  p += '【課程情境】\n';
+  p += '・學科與年級：' + (subject || '未填') + (grade ? ' ' + grade : '') + (semester ? ' ' + semester : '') + '\n';
+  p += '・教學主題：' + (topic || '未填') + '\n';
+  p += '・課型：' + (lessonType || '未填') + '\n';
+  p += '・課堂時間：' + (duration || '未填') + (lessonSeq ? '（' + lessonSeq + '）' : '') + '\n';
+  p += '・教科書版本：' + versions;
+  if (versionNote) p += '（' + versionNote + '）';
+  p += '\n\n';
+
+  p += '【這次備課的核心問題】\n' + (coreQ || '未填') + '\n\n';
+  p += '【學習目標】\n學生能做到：' + (goal || '未填') + '\n\n';
+
+  p += '【學生輪廓】\n';
+  p += '・班級：' + (classType || '普通班') + (classSize ? '，' + classSize + ' 人' : '') + '\n';
+  p += '・程度分布：' + (levelDist || '未填') + '\n';
+  p += '・先備知識：' + (priorKnow || '未填') + '\n';
+  p += '・觀察到的學生困難：' + (difficulty || '未填') + '\n';
+  if (motiv) p += '・學習動機：' + motiv + '\n';
+  if (behav) p += '・學習行為特質：' + behav + '\n';
+  if (emotion) p += '・課堂情緒特質：' + emotion + '\n';
+  p += '\n';
+
+  p += '【教學環境】\n';
+  if (hw) p += '・硬體設備：' + hw + '\n';
+  if (sw) p += '・可用軟體：' + sw + '\n';
+  if (mode === 'AI建議') {
+    p += '・教學模式：請根據以上學生特質與教學環境，推薦最適合的教學模式，並說明推薦理由及注意事項。\n';
+  } else if (mode) {
+    p += '・教學模式：' + mode + '\n';
+  }
+  if (extra) p += '・特殊情境：' + extra + '\n';
+  p += '\n';
+
+  p += '【請你完成以下分析】\n';
+
+  if (outputs.includes('教材分析') || outputs.includes('迷思診斷')) {
+    p += '\n一、教材分析\n';
+  }
+  if (outputs.includes('教材分析')) {
+    p += '1. 核心概念：列出 3–5 個學生必須真正理解（不只是記憶）的關鍵概念。\n';
+    p += '2. 認知層次順序：這些概念的學習順序，以及跳過任何一層會產生什麼後果。\n';
+    if (selectedVersions.length > 1) {
+      p += '3. 版本比較：比較 ' + selectedVersions.join('、') + ' 在此主題的概念順序、切入角度與例題設計差異，指出哪個版本的鷹架較完整。\n';
+      p += '4. 前後單元連結：承接哪些先備知識、為後面的哪些主題打基礎。\n';
+    } else {
+      p += '3. 前後單元連結：承接哪些先備知識、為後面的哪些主題打基礎。\n';
+    }
+  }
+  if (outputs.includes('迷思診斷')) {
+    var nextNum = outputs.includes('教材分析') ? (selectedVersions.length > 1 ? 5 : 4) : 1;
+    p += nextNum + '. 迷思概念診斷：根據我描述的學生困難，對應到已知的迷思概念，說明每個迷思的根本認知原因，並附診斷問法（讓學生說出思路的開放式問題）。\n';
+  }
+
+  var sectionNum = (outputs.includes('教材分析') || outputs.includes('迷思診斷')) ? 2 : 1;
+
+  if (mode === 'AI建議') {
+    p += '\n' + toRoman(sectionNum) + '、教學模式建議\n';
+    p += '根據這班的學生特質（' + [motiv, behav, emotion].filter(Boolean).join('、') + '）和可用工具（' + (sw || hw || '無') + '），推薦最適合的教學模式，說明：①推薦理由 ②需要注意的班級管理策略 ③這個模式下的時間分配建議。\n';
+    sectionNum++;
+  }
+
+  if (outputs.includes('教案結構')) {
+    p += '\n' + toRoman(sectionNum) + '、教案結構初稿（適配 ' + (duration || '一節課') + '）\n';
+    p += '1. 導入（引發動機 / 認知衝突）：建議活動、預計時間\n';
+    p += '2. 概念發展：核心教學步驟與關鍵節點\n';
+    p += '3. 練習與應用：配合學生程度的任務設計\n';
+    p += '4. 收束與評量：確認學習目標達成的方法\n';
+    if (sw) p += '（請將 ' + sw + ' 整合進教學設計）\n';
+    sectionNum++;
+  }
+
+  if (outputs.includes('關鍵提問')) {
+    p += '\n' + toRoman(sectionNum) + '、關鍵提問序列\n';
+    p += '依 Bloom 認知層次設計 6 個課堂提問，從記憶到創造，每題附：①預期學生的回應類型 ②學生卡住時的追問策略。\n';
+    sectionNum++;
+  }
+
+  if (outputs.includes('認知衝突任務')) {
+    p += '\n' + toRoman(sectionNum) + '、認知衝突任務\n';
+    p += '設計一個讓學生發現「跟我原本想的不一樣」的情境任務：①任務內容（5 分鐘內可完成）②認知衝突的設計邏輯 ③教師引導語腳本（學生卡住時怎麼說）。\n';
+    sectionNum++;
+  }
+
+  if (outputs.includes('工具整合活動')) {
+    p += '\n' + toRoman(sectionNum) + '、工具整合活動\n';
+    p += '設計一個整合 ' + (sw || hw || '可用工具') + ' 的課堂探索活動：①學生操作步驟 ②教師引導語 ③預期學生的發現 ④活動後的收束提問。\n';
+    sectionNum++;
+  }
+
+  if (outputs.includes('差異化題組')) {
+    p += '\n' + toRoman(sectionNum) + '、差異化練習題組\n';
+    p += '針對基礎 / 中階 / 進階學生各設計 3 題，每題含：參考答案、常見錯誤解法、教師評分重點（不給學生看）。\n';
+    sectionNum++;
+  }
+
+  if (outputs.includes('診斷評量題')) {
+    p += '\n' + toRoman(sectionNum) + '、診斷評量題\n';
+    p += '設計 4 題含誘答的選擇題，每個錯誤選項對應具體的錯誤思路，附教師說明「選此選項代表學生的思路是…」及建議補救引導方式。\n';
+    sectionNum++;
+  }
+
+  if (outputs.includes('學習單')) {
+    p += '\n' + toRoman(sectionNum) + '、探索學習單\n';
+    p += '設計「觀察→猜測→驗證→反思」結構的學習單框架，包含引導問題與空白記錄欄，適合搭配 ' + (sw || '數位工具') + ' 使用。\n';
+    sectionNum++;
+  }
+
+  if (outputs.includes('生活情境素材')) {
+    p += '\n' + toRoman(sectionNum) + '、生活情境素材\n';
+    p += '提供 3 個適合此年段學生的生活情境，說明：①情境描述 ②如何從情境引出數學概念 ③可以問學生的問題。\n';
+    sectionNum++;
+  }
+
+  if (focus) {
+    p += '\n【特別關注】\n請在分析中特別留意以下面向：' + focus + '\n';
+  }
+
+  p += '\n【請注意】\n';
+  p += '・分析完成後，請列出 3 個這節課最需要注意的教學決策點，說明理由。\n';
+  p += '・若我的描述有矛盾或資訊不足，請先指出，再給出你的最佳判斷。\n';
+  p += '・所有數學計算與概念描述必須正確，請仔細確認。';
+
+  document.getElementById('promptOut').textContent = p;
+  switchStep(4);
+}
+
+function toRoman(n) {
+  var r = ['一','二','三','四','五','六','七','八','九','十'];
+  return r[n - 1] || n;
+}
+
+function copyPrompt() {
+  var text = document.getElementById('promptOut').textContent;
+  navigator.clipboard.writeText(text).then(function() {
+    showToast('提示詞已複製到剪貼簿');
+    var btn = document.getElementById('copyMainBtn');
+    btn.textContent = '已複製 ✓';
+    btn.classList.add('copied');
+    setTimeout(function() {
+      btn.textContent = '複製全文';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+function copyFollowup(type) {
+  var topic = v('topic') || '這個數學主題';
+  var difficulty = v('difficulty') || '學生的學習困難';
+  var sw = getChips('swChips');
+  var hw = getChips('hwChips');
+  var versions = selectedVersions.length ? selectedVersions.join('、') : '';
+
+  var map = {
+    'A': '根據上面的分析，請針對「' + difficulty + '」這個學生困難，深入列出至少 3 個根本認知原因，並為每個迷思各設計一個開放式診斷問題（讓學生說出自己的思路，而不是選對選錯）。每個診斷問題附：教師觀察重點（學生說什麼代表理解了 / 還沒理解）。',
+
+    'B': '根據上面的分析，請為「' + topic + '」這節課設計 6 個關鍵課堂提問，依 Bloom 認知層次從低到高排列。每個提問附：①預期學生的回答類型 ②學生答錯或說不出來時，教師的追問應該是什麼 ③這個提問在課堂中的時機點。',
+
+    'C': '根據上面的分析，請為「' + topic + '」設計一個認知衝突任務：學生在完成這個任務的過程中，會發現自己原有的想法有問題，被迫重新思考。要求：①不需要特殊工具，5 分鐘內可完成 ②說明這個任務的認知衝突設計邏輯 ③提供教師引導語腳本（學生卡住時逐步怎麼說）④說明衝突發生後如何銜接回正式的概念討論。',
+
+    'D': '根據上面的分析，請為「' + topic + '」設計三層次練習題組：①基礎層（3 題）：確認學生能辨識 / 操作基本概念 ②中階層（3 題）：需要應用概念解釋或轉換情境 ③進階層（3 題）：需要跨概念整合或反向思考。每題含：參考答案、學生常見的錯誤解法（說明為什麼會這樣錯）、教師評分重點。',
+
+    'E': '根據上面的分析，請設計一個整合 ' + (sw || hw || '可用工具') + ' 的課堂探索活動，用於教「' + topic + '」。需包含：①學生操作步驟說明（學生視角）②教師引導語腳本 ③預期學生在各步驟的發現與困難 ④活動後的收束提問（讓學生整理出今天學到的規律）。',
+
+    'F': '根據上面的分析，請為「' + topic + '」這節課設計 2 個即時形成性評量方法，要求：不打斷教學流程、1–2 分鐘內可完成、能讓教師立刻知道哪些學生理解了哪些沒有。每個方法說明：①具體做法 ②教師如何快速解讀結果 ③根據結果的即時應對策略（分別對已理解和未理解的學生）。',
+
+    'G': (versions ? '根據上面的分析，請比較 ' + versions + ' 在「' + topic + '」這個主題的差異，包含：①概念切入順序（哪個版本先引入什麼）②例題設計風格（偏計算型 / 情境型 / 探究型）③鷹架設計（哪個版本對學生的先備知識假設較低）④哪些版本有特別的亮點設計值得借鑑。' : '請比較市面上主要教科書版本（康軒、翰林、南一）在「' + topic + '」這個主題的差異，包含：概念切入順序、例題設計風格、鷹架設計，以及各版本的亮點。'),
+
+    'H': '根據上面的分析，請設計一個「概念遷移驗證任務」：讓學生把今天在「' + topic + '」學到的規律，應用到一個不同但類似的數學情境中（例如：不同類型的函數、不同的數學系統）。要求：①說明遷移任務的情境 ②學生需要完成什麼 ③如何從學生的反應判斷他們是否真正理解了規律（而不只是記住了步驟）。'
+  };
+
+  var text = map[type] || '';
+  if (!text) return;
+
+  navigator.clipboard.writeText(text).then(function() {
+    showToast('追問提示詞 ' + type + ' 已複製');
+  });
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2200);
+}
+</script>
+</body>
+</html>
